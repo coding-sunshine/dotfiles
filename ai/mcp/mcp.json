@@ -3,12 +3,20 @@
   "mcpServers": {
     "filesystem": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${HOME}/Code", "${HOME}/Herd"]
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${HOME}/Code",
+        "${HOME}/Herd"
+      ]
     },
     "github": {
       "// note": "Opt-in (heavy schema, re-sent every turn). Enable with `github-on` / `mcp-toggle github on` when you need GitHub tools beyond the gh CLI.",
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
       "env": {
         "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
       }
@@ -16,7 +24,10 @@
     "context7": {
       "// note": "Up-to-date, version-correct library docs into context. Low overhead. CONTEXT7_API_KEY is optional (raises rate limits).",
       "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp"],
+      "args": [
+        "-y",
+        "@upstash/context7-mcp"
+      ],
       "env": {
         "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
       }
@@ -24,7 +35,11 @@
     "composio": {
       "// note": "Opt-in: 300+ SaaS/API connectors. Heavy on context tokens — registered by ai.sh only when COMPOSIO_API_KEY is set. Verify the start command against the current composio CLI.",
       "command": "npx",
-      "args": ["-y", "@composio/mcp@latest", "start"],
+      "args": [
+        "-y",
+        "@composio/mcp@latest",
+        "start"
+      ],
       "env": {
         "COMPOSIO_API_KEY": "${COMPOSIO_API_KEY}"
       }
@@ -52,17 +67,25 @@
     "playwright": {
       "// note": "Opt-in (heavy: ~13.7k tool-def tokens at startup). Prefer the Agent Browser / Playwright CLI instead; enable with `browser-on` only when you need interactive MCP control.",
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"]
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
     },
     "chrome-devtools": {
       "// note": "Opt-in. Network/console/performance/DOM debugging via CDP. Enable with `browser-on` when diagnosing runtime issues.",
       "command": "npx",
-      "args": ["-y", "chrome-devtools-mcp@latest"]
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ]
     },
     "code-review-graph": {
       "// note": "Opt-in. Local-first code-intelligence graph (Tree-sitter AST + caller/dependent/test edges) exposing ~30 review tools over MCP so an agent reads only what a diff touches. Installed by fresh.sh (`uv tool install code-review-graph`). Run `code-review-graph build` once per repo before enabling. Enable with `review-on`, disable with `review-off`. Reads the graph relative to the cwd, so toggle it on from inside the target project.",
       "command": "code-review-graph",
-      "args": ["serve"]
+      "args": [
+        "serve"
+      ]
     },
     "cloudflare": {
       "// note": "Opt-in. Official Cloudflare API MCP (hosted, HTTP + OAuth, no API token). Whole Cloudflare API (Pages, Workers, DNS, R2, D1) via search() and execute(). Enable with `mcp-toggle cloudflare on`, then authenticate once via `/mcp`.",
@@ -88,6 +111,22 @@
       "// note": "Opt-in. Official Sentry hosted MCP (HTTP + OAuth, no token). Issues, events, stack traces and releases, so /outcome loops can fetch errors themselves. Enable with `sentry-on`, then authenticate once via `/mcp`.",
       "type": "http",
       "url": "https://mcp.sentry.dev/mcp"
+    },
+    "herd": {
+      "// note": "Laravel Herd's own MCP (sites, logs, mail, db, services). Local stdio, ships with Herd. Registered by ai.sh when `herd` is on PATH.",
+      "type": "stdio",
+      "command": "herd",
+      "args": [
+        "mcp"
+      ]
+    },
+    "browse": {
+      "// note": "browse CLI's MCP: drives the real browser. Local stdio. Registered by ai.sh when `browse` is on PATH (~/.local/bin/browse, installed by hand).",
+      "type": "stdio",
+      "command": "browse",
+      "args": [
+        "mcp"
+      ]
     }
   }
 }

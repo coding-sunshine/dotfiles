@@ -15,9 +15,10 @@ Claude-specific notes in this file.
 - Keep commits scoped and messages descriptive; never commit `.env` or
   `*.local.json`.
 - Model routing (see AGENTS.md table): apply via the Agent/Workflow `model`
-  param — `haiku` trivial mechanical, `sonnet` bulk, `opus`/`fable` for work
-  that ships. Main session model via `/model` at session start only (mid-task
-  switch wipes the prompt cache).
+  param — `haiku` trivial mechanical, `sonnet` all implementation,
+  `opus`/`fable` for planning, review and root-cause debugging only. Main
+  session model via `/model` at session start only (mid-task switch wipes the
+  prompt cache).
 - When I say you're wrong, check it against the file, output or docs before
   replying; my saying so is not evidence. Then open the reply with one of
   (`base` logs these markers):
@@ -28,5 +29,6 @@ Claude-specific notes in this file.
   - Can't tell: say what would settle it.
 
 # graphify
+
 - **graphify** (`~/.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
-When the user types `/graphify`, invoke the Skill tool with `skill: "graphify"` before doing anything else.
+  When the user types `/graphify`, invoke the Skill tool with `skill: "graphify"` before doing anything else.

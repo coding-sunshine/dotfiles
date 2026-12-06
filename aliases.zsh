@@ -4,7 +4,6 @@ alias reloadshell="omz reload"
 alias update="dotup"   # pull + brew bundle/upgrade + refresh AI layer (bin/dotup)
 alias reloaddns="dscacheutil -flushcache && sudo killall -HUP mDNSResponder"
 alias ll="/opt/homebrew/opt/coreutils/libexec/gnubin/ls -AhlFo --color --group-directories-first"
-alias phpstorm='open -a /Applications/PhpStorm.app "`pwd`"'
 alias shrug="echo '¯\_(ツ)_/¯' | pbcopy"
 alias compile="commit 'compile'"
 alias timestamp="date +%s"
@@ -22,7 +21,6 @@ alias fresh="herd php artisan migrate:fresh --seed"
 alias tinker="herd php artisan tinker"
 alias seed="herd php artisan db:seed"
 alias serve="herd php artisan serve"
-alias cloud="php $HOME/Code/laravel/cloud-cli/cloud"
 
 # PHP
 alias cfresh="rm -rf vendor/ composer.lock && composer i"
@@ -77,9 +75,8 @@ alias rules-init="mkdir -p ./.claude/rules && cp -n $DOTFILES/templates/claude-r
 # Headless, budget-capped Claude for automation (bin/claude-auto)
 alias cauto="claude-auto"
 
-# Persistent-memory viewer (cavemem). caveman = terse-output mode, installed as a
-# plugin by ai.sh and ON by default; these just toggle it for the odd session.
-alias memview="cavemem viewer"
+# caveman = terse-output mode, installed as a plugin by ai.sh and ON by default;
+# these just toggle it for the odd session.
 alias caveman-on="claude plugin enable caveman@caveman"
 alias caveman-off="claude plugin disable caveman@caveman"
 

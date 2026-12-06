@@ -259,49 +259,24 @@ export PATH="$HOME/.orbstack/bin:$PATH"
 export PNPM_HOME="$HOME/.local/share/pnpm"
 export PATH="$PNPM_HOME/bin:$PATH"
 
-# NOTE: Herd re-injects its PHP_INI_SCAN_DIR / PATH exports at the bottom of
-# this file on every update. The canonical, $HOME-based copies live above
-# (lines ~126-160). If Herd appends duplicates here again, delete them rather
-# than letting them accumulate — the stale ones hardcoded /Users/hardikshah,
-# which is not this machine's home directory.
-
-
-# Herd injected PHP 8.4 configuration.
-export HERD_PHP_84_INI_SCAN_DIR="/Users/hardik/Library/Application Support/Herd/config/php/84/"
-
-
-# Herd injected PHP 8.5 configuration.
-export HERD_PHP_85_INI_SCAN_DIR="/Users/hardik/Library/Application Support/Herd/config/php/85/"
-
-
-# Herd injected PHP 8.3 configuration.
-export HERD_PHP_83_INI_SCAN_DIR="/Users/hardik/Library/Application Support/Herd/config/php/83/"
-
-
-# Herd injected PHP 8.2 configuration.
-export HERD_PHP_82_INI_SCAN_DIR="/Users/hardik/Library/Application Support/Herd/config/php/82/"
-
-
-# Herd injected PHP 8.1 configuration.
-export HERD_PHP_81_INI_SCAN_DIR="/Users/hardik/Library/Application Support/Herd/config/php/81/"
-
-
-# Herd injected PHP 8.0 configuration.
-export HERD_PHP_80_INI_SCAN_DIR="/Users/hardik/Library/Application Support/Herd/config/php/80/"
-
-
-# Herd injected PHP 7.4 configuration.
-export HERD_PHP_74_INI_SCAN_DIR="/Users/hardik/Library/Application Support/Herd/config/php/74/"
-
-# opencode
-export PATH=/Users/hardik/.opencode/bin:$PATH
-
+# NOTE: Herd and the opencode/bun/kimi/grok installers append their exports to
+# the bottom of this file. The canonical, $HOME-based copies live here and
+# above (lines ~126-160). When an installer appends a duplicate or a hardcoded
+# /Users/<name> path again, fold it in here and delete the appended copy.
 
 # Herd injected PHP 8.6 configuration.
-export HERD_PHP_86_INI_SCAN_DIR="/Users/hardik/Library/Application Support/Herd/config/php/86"
+export HERD_PHP_86_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/86/"
+
+# opencode
+export PATH="$HOME/.opencode/bin:$PATH"
 
 # bun completions
-[ -s "/Users/hardik/.bun/_bun" ] && source "/Users/hardik/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # kimi-code
-export PATH="/Users/hardik/.kimi-code/bin:$PATH"
+export PATH="$HOME/.kimi-code/bin:$PATH"
+
+# grok
+export PATH="$HOME/.grok/bin:$PATH"
+[ -d "$HOME/.grok/completions/zsh" ] && fpath=("$HOME/.grok/completions/zsh" $fpath)
+autoload -Uz compinit && compinit -C

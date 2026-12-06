@@ -34,8 +34,10 @@ guidance follows; Codex-specific notes are here.
 
 - Keep commits scoped and messages descriptive; never commit `.env` or
   `*.local.json`.
-- Model names in the routing table below are Claude tiers. In Codex, read them
-  as "cheapest model that clears the bar" vs "strongest model".
+- The model routing section below applies to Codex in full. Map its small, mid
+  and top tiers onto the Codex model list, and treat reasoning effort as part
+  of the tier: implementation at `medium` or `high`, `xhigh` only for
+  planning, review and root-cause debugging.
 - graphify: when the user types `/graphify`, read
   `~/.claude/skills/graphify/SKILL.md` and follow it before doing anything else.
 

@@ -44,13 +44,18 @@ for skill in "$AI"/claude/skills/*/; do
   echo "  linked ~/.claude/skills/$name -> ${skill%/}"
 done
 
-# Wire up the cavemem persistent-memory engine (local, compressed, survives
-# /compact). Best-effort — installed as a global npm package by fresh.sh.
-if command -v cavemem >/dev/null 2>&1; then
-  cavemem install >/dev/null 2>&1 \
-    && echo "  cavemem memory engine wired" \
-    || echo "  (cavemem install skipped)"
-fi
+# Claude Code keybindings (ctrl+alt+g opens the Orca agent view).
+link "$AI/claude/keybindings.json" "$HOME/.claude/keybindings.json"
+
+# Seed configs for the other agents. Copied only when absent: these tools rewrite
+# their own config (auth, trusted folders), so a symlink would dirty the repo.
+seed() {
+  [ -e "$2" ] && return 0
+  mkdir -p "$(dirname "$2")"
+  cp "$1" "$2" && echo "  seeded $2"
+}
+seed "$AI/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.jsonc"
+seed "$AI/atuin/config.toml"       "$HOME/.config/atuin/config.toml"
 
 # Install agent skills via the `npx skills` ecosystem (best-effort). These are
 # thin, progressive-disclosure skills (~100 tokens frontmatter each), so they're
@@ -121,7 +126,14 @@ if command -v claude >/dev/null 2>&1; then
   # filesystem called 11 times (all covered by Read/Glob/Grep) and context7 zero,
   # against ~5-7k tokens of schema re-sent every turn and on every subagent spawn.
   # Everything is opt-in via `mcp-toggle <name> on` (github-on / browser-on).
-  echo "  (no always-on MCP servers — use mcp-toggle <name> on)"
+  # Two exceptions, both local stdio servers used every week: herd (sites, logs,
+  # mail, db for Laravel work) and browse (drives the real browser).
+  for name in herd browse; do
+    command -v "$name" >/dev/null 2>&1 || { echo "  ($name not installed — skipping its MCP)"; continue; }
+    claude mcp add-json --scope user "$name" \
+      "$(jq -c --arg n "$name" '.mcpServers[$n] | with_entries(select(.key|startswith("//")|not))' "$AI/mcp/mcp.json")" >/dev/null 2>&1 \
+      || true
+  done
   # composio is heavy — register only when an API key is present.
   if [ -n "$COMPOSIO_API_KEY" ]; then
     claude mcp add-json --scope user composio \
@@ -158,6 +170,17 @@ if command -v claude >/dev/null 2>&1; then
   claude plugin install superpowers@superpowers-marketplace >/dev/null 2>&1 || true
   claude plugin disable superpowers@superpowers-marketplace >/dev/null 2>&1 || true
 
+  # pstack — poteto-mode workflow skills (session-start hook routes to them).
+  claude plugin marketplace add michael-denyer/pstack-claude >/dev/null 2>&1 || true
+  claude plugin install pstack@pstack-claude >/dev/null 2>&1 || true
+  # i-have-adhd — short, scannable answer shaping.
+  claude plugin marketplace add ayghri/i-have-adhd >/dev/null 2>&1 || true
+  claude plugin install i-have-adhd@i-have-adhd >/dev/null 2>&1 || true
+  # From claude-plugins-official: AWS (three plugins), Hostinger deploys, and the
+  # PHP + TypeScript language servers.
+  for plugin in aws-core aws-agents aws-data-analytics hostinger php-lsp typescript-lsp; do
+    claude plugin install "$plugin@claude-plugins-official" >/dev/null 2>&1 || true
+  done
   # ponytail — lazy/minimal-code mode (/ponytail*).
   claude plugin marketplace add DietrichGebert/ponytail >/dev/null 2>&1 || true
   claude plugin install ponytail@ponytail >/dev/null 2>&1 || true

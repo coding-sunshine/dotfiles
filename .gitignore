@@ -24,3 +24,4 @@ ai/claude/agents-disabled/
 
 # Installer backups
 *.bak
+*.bak.*

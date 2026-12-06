@@ -298,10 +298,6 @@ it visible, and adds one lightweight persistent store:
   `/context` and `/cost`.
 - **Path-scoped rules** (`rules-init`) keep heavy instructions out of context
   until a matching file is opened.
-- **cavemem** (installed by `fresh.sh`, wired by `ai.sh`) is a local, compressed
-  persistent-memory MCP (SQLite + FTS5 + local vector search — no keys, no
-  network) that _survives `/compact`_ and gives cross-session recall. View it
-  with `memview` (`cavemem viewer`).
 - **Token discipline** lives in [`AGENTS.md`](./ai/AGENTS.md): delegate fan-out to
   subagents, read file ranges not whole files, keep the MCP set lean (`/mcp`),
   and downshift the model for routine work.
@@ -358,8 +354,8 @@ every turn + MCP schemas every turn + skill frontmatter). This setup keeps it le
 - **Off by default (opt-in):** `github`, `playwright`, `chrome-devtools` MCP
   (toggle with `github-on` / `browser-on`), and Superpowers (installed but
   disabled — `superpowers-on` only for heavy sessions; it preloads ~22k tokens).
-- **Levers without losing quality:** delegate fan-out to subagents, use `cavemem`
-  for durable memory (not a bloated `CLAUDE.md`), `caveman-on` for output
+- **Levers without losing quality:** delegate fan-out to subagents, keep durable
+  facts in `MEMORY.md` (not a bloated `CLAUDE.md`), `caveman-on` for output
   compression, and watch `/context` + `/cost`. Audit with `/context` and toggle
   off anything you're not using this session.
 
@@ -434,7 +430,6 @@ ralph-init       # drop the autonomous Ralph build loop into this project
 autobuild-init   # drop a features.md template for autobuild
 autobuild f.md   # feature list -> plan -> Ralph loop -> draft PR (unattended)
 cauto "..."      # headless, budget-capped Claude run for automation
-memview          # open the cavemem persistent-memory viewer
 github-on        # enable the (opt-in) github MCP for this session; github-off after
 browser-on       # enable Playwright + Chrome DevTools MCP; browser-off after
 superpowers-on   # enable the Superpowers plugin for a heavy session; superpowers-off after

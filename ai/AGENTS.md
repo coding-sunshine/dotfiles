@@ -129,28 +129,102 @@ Opt-in, toggle on then off: `browser-on`, `github-on`,
 
 ## Model routing — subagents & delegation
 
-My economics: 2× Claude Max (sunk cost, weekly Opus/Fable caps). So the cheap
-bulk model is **sonnet**, not an external API.
+Applies to every agent that reads this file: Claude Code, Codex, Antigravity
+and any tool added later. Usage is paid for on every provider, so the rule is
+the same everywhere: the cheapest tier that passes the quality gate does the
+work. This is the default in every session and every project. Nobody has to
+ask for it.
 
-| tier         | use for                                                                          |
-| ------------ | -------------------------------------------------------------------------------- |
-| haiku        | trivial mechanical: bulk greps, renames, format sweeps                           |
-| sonnet       | default bulk: clear-spec impl, migrations, codebase reading                      |
-| opus / fable | anything that ships, user-facing taste (UI, copy, API design), plan/impl reviews |
+| tier  | use for                                                                      | Claude       |
+| ----- | ---------------------------------------------------------------------------- | ------------ |
+| small | trivial mechanical: bulk greps, renames, format sweeps                       | haiku        |
+| mid   | all implementation, including code that ships; migrations; codebase reading  | sonnet       |
+| top   | planning, review of a finished diff, root-cause debugging, user-facing taste | opus / fable |
 
-- Tie-break for anything that ships: **intelligence > taste > cost**. Cost
-  decides only between equals.
-- Standing permission to escalate: cheap model output misses the bar → redo on
-  a smarter model without asking. Judge the output, not the price tag.
-- User-facing work (UI, copy, API design) stays on opus/fable — never delegate
-  taste downward.
-- Fan-out burns multiply: one agentic task can branch into 4–6 concurrent model
-  calls. On opus/fable sessions, pin workers to sonnet/haiku (agent frontmatter
-  or `model:` param) — orchestrate smart, execute cheap. Hard rules belong in
-  hooks, not CLAUDE.md.
-- A hook rewrites the `model` param on every subagent type outside its keep list.
-  To run a subagent on Opus or Fable, use `subagent_type: "claude"` or one of:
-  code-reviewer, planner, Plan, debugger, auditor, refactorer.
+Same tiers on the other tools (vendor model pages, read 2026-12-04):
+
+| tier  | Antigravity                                    |
+| ----- | ---------------------------------------------- |
+| small | `gemini-4-hydrogen-low`                        |
+| mid   | `gemini-4-hydrogen-high`                       |
+| top   | `gemini-4-neon-high` or `gemini-4-carbon-high` |
+
+Codex is not a routing target (checked 2026-12-04): its sign-in has failed
+since 2026-11-30 and the account is on the Go plan, whose model list held only
+`gpt-6-luna`, the small tier. Do not start Codex workers until I say it is
+back. With a plan that has them, mid is `gpt-6.2-sol` and top `gpt-6.2-astra`.
+
+Bulk work that does not need Claude (web research, wide reading, mechanical
+sweeps) goes to an Antigravity worker first: it draws on a separate quota.
+Check `orca agent installed` before naming any other agent.
+
+Antigravity's Orchestrator option already does this split (Neon plans and
+reviews, Hydrogen executes): prefer `gemini-pro-orchestrator-neon` over plain
+Neon. Antigravity ids carry the effort as a suffix; `agy models` lists them. A tool not listed here: top is its strongest model, small its
+cheapest, mid its standard coding model. Model lists change, so if an id is
+rejected, check the tool's own model list instead of falling back to top.
+
+- Quality comes from the gate, not from the builder's price: a mid-tier agent
+  builds from a written spec, then a top-tier reviewer checks the diff before
+  it is called done. A top-tier model never builds what mid tier can build.
+- Machine gates come before model review. The builder runs the project's own
+  checks (tests, type-check, lint; the fast variant inside fix loops) and fixes
+  until they pass. A reviewer is called only on a diff that is already green,
+  once per finished task, not once per fix.
+- Escalate on evidence only: mid-tier output failed review or a test twice on
+  the same point → redo that piece one tier up, and say so in the report. "It
+  ships" or "it matters" is not evidence.
+- User-facing taste (UI, copy, API design) is decided in the main thread or by
+  a planner, written into the spec, and then built on mid tier.
+- Reasoning effort is a cost dial on every tool. Implementation runs at
+  `medium`, or `high` when the spec leaves design points open. `xhigh` and
+  `max` are for planning, review and root-cause debugging only. Raise effort
+  one step only after a test or check fails, never up front.
+- A session I start by hand in Orca is the orchestrator by default. I do not
+  have to ask. Any agent started by another agent is a worker, never an
+  orchestrator: a subagent, a dispatched Orca worker, a worktree agent given a
+  prompt. A worker does its one task and reports; it does not fan out. The
+  orchestrator: gets a plan from a top-tier
+  planner when the work is not obvious, splits it into bounded tasks with a
+  written spec and a done-check each, hands every build task to a mid-tier
+  worker, keeps its own context small, and sends each green diff to a top-tier
+  reviewer. It does not build large pieces itself.
+- Too small to hand off: anything done in a few edits or a couple of commands.
+  Do that inline. The brief and the report of a hand-off are both paid for, so
+  a tiny task costs more delegated than done.
+- The small tier is for search and mechanical edits only. Never give it an
+  open-ended coding task: failed attempts cost more than the mid tier would.
+- Orchestrators and coordinators are workers too: no nested top-tier
+  orchestrator. The main thread orchestrates; workers get one bounded task each
+  and return.
+- Orca workers and worktree agents (`orca worktree create`,
+  `orca orchestration worker-start` and `orca agent launch`), whatever agent
+  they run: pass `--model` with that agent's mid-tier model id for any task
+  with a written spec (Claude: `claude-sonnet-5-5`). Leave the model unset only
+  for a worker whose job is planning or review. This counts as the user naming
+  a model.
+- Fan-out for speed: run every independent task at once, up to 6 workers.
+  Independent means no shared files and no task waiting on another's output;
+  tasks that overlap run in sequence. Each worker pays its own start-up
+  context, so do not split a task just to have more workers. 6 is a starting
+  number, not a measured one. More than 6 needs my yes.
+- Keep each worker short: one task, a fresh context, a report of a few lines.
+  A session with a very large context pays for it again on every call, so
+  start a fresh worker for the next wave instead of reusing a long one.
+- Before a long run (more than 6 workers in total, or more than about an hour
+  unattended), tell me the plan first: tasks, tier for each, and a rough share
+  of the day's budget. Start after my yes.
+- Claude Code only: a budget brake (`hooks/budget-brake.py`) stops new Claude
+  subagents and Claude workers once the day's estimated spend passes my
+  ceiling, and asks me. Reviewers and non-Claude workers still run. When I
+  approve more for the day, write `{"day": "YYYY-MM-DD", "usd": N}` to
+  `~/.claude/budget-override.json` with the amount I gave. Never write it
+  without my yes in that conversation.
+- Claude Code only: a hook forces every subagent type outside its keep list to
+  Sonnet (Haiku for search). The keep list is `code-reviewer`, `planner`,
+  `Plan`, `debugger`, `auditor`. Types that write code (`claude`,
+  `general-purpose`, `refactorer`, `test-writer`) run on Sonnet. Do not route implementation through a keep-list
+  type to get a bigger model.
 
 ## Context & token discipline
 
@@ -163,8 +237,8 @@ bulk model is **sonnet**, not an external API.
   mid-task model switch or turning fast mode on forces an uncached turn. Effort
   changes keep the cache; change effort freely.
 - Durable decisions persist via `MEMORY.md` — don't re-derive them.
-- Default effort `high`; reserve `xhigh`/`max` or workflow orchestration for
-  genuinely hard problems.
+- Effort follows the model routing section above; reserve `xhigh`/`max` or
+  workflow orchestration for genuinely hard problems.
 - Keep the active MCP set lean and lower effort (not `/model`) for routine
   work; audit with `/context`. With tool search on, a deferred tool costs its
   name (about 10 tokens); a server's instructions block is the real cost (2–14k

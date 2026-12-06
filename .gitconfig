@@ -3,7 +3,7 @@
 
 [user]
 	name = Hardik Shah
-	email = sunshine.mahant@gmail.com
+	email = 3206025+coding-sunshine@users.noreply.github.com
 	signingkey = ~/.ssh/id_ed25519.pub
 
 [core]
@@ -77,4 +77,4 @@
 	helper = 
 	helper = !/opt/homebrew/bin/gh auth git-credential
 [gpg "ssh"]
-	allowedSignersFile = /Users/hardik/.ssh/allowed_signers
+	allowedSignersFile = ~/.ssh/allowed_signers

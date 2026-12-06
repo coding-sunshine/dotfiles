@@ -19,7 +19,8 @@ fi
 if test ! $(which brew); then
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> $HOME/.zprofile
+  grep -qsF 'brew shellenv' $HOME/.zprofile \
+    || echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> $HOME/.zprofile
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
@@ -40,7 +41,7 @@ brew update
 # formulae from untrusted taps, which aborts `brew bundle` partway (everything
 # after the offending line — bun, claude-code, etc. — then silently fails to
 # install). Best-effort so it's a no-op on Homebrew versions without `trust`.
-for tap in stripe/stripe-cli oven-sh/bun manaflow-ai/cmux mobile-dev-inc/tap; do
+for tap in stripe/stripe-cli oven-sh/bun manaflow-ai/cmux mobile-dev-inc/tap shopify/shopify; do
   brew tap "$tap" >/dev/null 2>&1 || true
   brew trust "$tap" >/dev/null 2>&1 || true
 done
@@ -72,9 +73,12 @@ if command -v composer >/dev/null 2>&1; then
 fi
 
 # Install global AI tooling (best-effort; needs node/uv from the Brewfile).
-# Done before ai.sh so `cavemem install` can wire its MCP during that step.
 if command -v npm >/dev/null 2>&1; then
-  npm install -g cavemem >/dev/null 2>&1 || true   # persistent compressed memory (MCP)
+  npm install -g @openai/codex >/dev/null 2>&1 || true        # `codex`
+  npm install -g @google/gemini-cli >/dev/null 2>&1 || true   # `gemini`
+  npm install -g agent-browser >/dev/null 2>&1 || true        # default browser automation CLI (see ai/AGENTS.md)
+  npm install -g gitnexus >/dev/null 2>&1 || true             # code knowledge graph (gitnexus-* skills + hook)
+  npm install -g mcporter >/dev/null 2>&1 || true             # call MCP servers from the shell
   npm install -g @alibaba-group/open-code-review >/dev/null 2>&1 || true   # `ocr` — diff/scan code review CLI
   npm install -g @socketsecurity/cli >/dev/null 2>&1 || true   # `socket` — supply-chain scanner, wraps npm/pnpm installs (see .zshrc)
 fi
@@ -103,7 +107,19 @@ brew link --overwrite maestro >/dev/null 2>&1 || true
 if command -v uv >/dev/null 2>&1; then
   uv tool install specify-cli --from git+https://github.com/github/spec-kit.git >/dev/null 2>&1 || true  # GitHub Spec Kit
   uv tool install code-review-graph >/dev/null 2>&1 || true   # opt-in code-review graph (review-on)
+  uv tool install agent-reach >/dev/null 2>&1 || true         # web/social reach CLI for agents
+  uv tool install internetarchive >/dev/null 2>&1 || true     # `ia` — archive.org CLI
+  uv tool install mflux >/dev/null 2>&1 || true               # MLX image generation (Apple Silicon)
 fi
+
+# Tools with no package: installed by hand, but hooks in ai/claude/settings.json
+# call them on every Claude session. Warn instead of failing silently later.
+for tool in base orca; do
+  command -v "$tool" >/dev/null 2>&1 \
+    || echo "  WARNING: '$tool' not found. Claude hooks call it; install it by hand (see the manual list at the bottom of the Brewfile)."
+done
+[ -x "$HOME/.holdmylid/hooks/cc-event-hook.sh" ] \
+  || echo "  WARNING: HoldMyLid not installed. Claude hooks call ~/.holdmylid/hooks/cc-event-hook.sh."
 
 # Check out git submodules (plugins/artisan — the zsh-artisan plugin). Without
 # this the directory exists but is empty, and every shell you open prints
