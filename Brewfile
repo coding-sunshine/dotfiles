@@ -4,6 +4,7 @@ tap 'oven-sh/bun'
 tap 'manaflow-ai/cmux' # for the cmux cask below
 tap 'mobile-dev-inc/tap' # for the maestro mobile E2E CLI below
 tap 'shopify/shopify' # for shopify-cli below
+tap 'stablyai/orca' # for the Orca cask below
 
 # Binaries
 brew 'awscli'
@@ -109,6 +110,7 @@ brew 'poppler'    # PDF previews for yazi
 # AI / agents
 brew 'terminal-notifier' # clickable macOS notifications (Claude notify hook)
 brew 'opencode' # OpenCode terminal agent
+brew 'kimi-code' # Moonshot Kimi Code terminal agent (`kimi`)
 brew 'llama.cpp' # local GGUF inference (llama-cli / llama-server)
 
 # Apps
@@ -122,6 +124,7 @@ cask 'claude-code'
 cask 'cleanshot'
 cask 'copilot-cli' # GitHub Copilot CLI (`copilot`)
 cask 'cmux' # Ghostty-based terminal for running AI coding agents in parallel
+cask 'stablyai/orca/orca', args: { adopt: true } # Orca agent orchestrator + `orca` CLI. Full name on purpose: bare `orca` is plotly's.
 cask 'orbstack' # Docker-compatible containers + k8s, ~80% less idle RAM than Docker Desktop
 cask 'figma'
 cask 'firefox'
@@ -129,6 +132,9 @@ cask 'flock-app' # Flock team messaging
 cask 'font-jetbrains-mono-nerd-font' # prompt/terminal glyphs (Starship icons)
 cask 'github'
 cask 'google-chrome'
+cask 'grok-bot', args: { adopt: true } # Grok Bot desktop app (x.ai/bot)
+cask 'grok-build' # `grok` + `agent` terminal coding agent (x.ai/build)
+cask 'grok-build-app' # Cursor, renamed Grok Build upstream; still ships the `cursor` binary
 cask 'helo'
 cask 'herd'
 cask 'httpie-desktop' # renamed upstream from 'httpie'; GUI companion to the brew CLI
@@ -161,11 +167,8 @@ cask 'zed' # primary GUI editor
 cask 'zoom'
 
 # No Homebrew cask exists for these — install manually, tracked here so `brew bundle` isn't the only record:
-# - Grok (x.ai desktop bot): https://x.ai/bot
 # - V3Code (dev.v3code.code): https://v3code.dev — installed directly, no cask
-# - Orca (agent orchestrator; NOT the plotly `orca` cask): settings.json hooks and
-#   keybindings.json call its `orca` CLI, which the app links to /usr/local/bin/orca
 # - HoldMyLid: settings.json hooks call ~/.holdmylid/hooks/cc-event-hook.sh
-# - Kimi Code (desktop app + `kimi` CLI in ~/.kimi-code/bin)
-# - Cursor: https://www.cursor.com (cask name not verified)
-# - base CLI (~/.local/bin/base): SessionStart/prompt/tool hooks call it; see fresh.sh
+# - Kimi Code desktop app (the `kimi` CLI comes from brew 'kimi-code' above;
+#   the `kimi` cask is Moonshot's chat assistant, a different app)
+# - base CLI: installed by ai.sh from github.com/ChristopherKahler/base

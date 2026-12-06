@@ -133,31 +133,17 @@ export NVM_DIR="$HOME/Library/Application Support/Herd/config/nvm"
 
 [[ -f "/Applications/Herd.app/Contents/Resources/config/shell/zshrc.zsh" ]] && builtin source "/Applications/Herd.app/Contents/Resources/config/shell/zshrc.zsh"
 
-# Herd injected PHP 7.4 configuration.
-export HERD_PHP_74_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/74/"
-
-# Herd injected PHP 8.3 configuration.
-export HERD_PHP_83_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/83/"
-
-# Herd injected PHP 8.2 configuration.
-export HERD_PHP_82_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/82/"
-
-# Herd injected PHP 8.1 configuration.
-export HERD_PHP_81_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/81/"
-
-# Herd injected PHP 8.0 configuration.
-export HERD_PHP_80_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/80/"
+# Herd PHP ini scan dirs: one export per PHP version Herd has installed, derived
+# from $HOME. Herd itself writes these as absolute /Users/<name> lines, one per
+# version, into ~/.zshrc; that file is a machine-local stub (see fresh.sh), so
+# Herd's copies land there and never in this repo.
+for _herd_ini in "$HOME/Library/Application Support/Herd/config/php"/[0-9]*(N/); do
+  export "HERD_PHP_${_herd_ini:t}_INI_SCAN_DIR=$_herd_ini"
+done
+unset _herd_ini
 
 # Herd injected PHP binary.
 export PATH="$HOME/Library/Application Support/Herd/bin/":$PATH
-
-
-# Herd injected PHP 8.4 configuration.
-export HERD_PHP_84_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/84/"
-
-
-# Herd injected PHP 8.5 configuration.
-export HERD_PHP_85_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/85/"
 
 # Modern CLI tool initialization (only if installed)
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
@@ -259,13 +245,9 @@ export PATH="$HOME/.orbstack/bin:$PATH"
 export PNPM_HOME="$HOME/.local/share/pnpm"
 export PATH="$PNPM_HOME/bin:$PATH"
 
-# NOTE: Herd and the opencode/bun/kimi/grok installers append their exports to
-# the bottom of this file. The canonical, $HOME-based copies live here and
-# above (lines ~126-160). When an installer appends a duplicate or a hardcoded
-# /Users/<name> path again, fold it in here and delete the appended copy.
-
-# Herd injected PHP 8.6 configuration.
-export HERD_PHP_86_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/86/"
+# Installers (Herd, opencode, bun, kimi, grok) append their exports to
+# ~/.zshrc, the machine-local stub. The $HOME-based copies below are the
+# portable ones; nothing an installer appends needs to be copied here.
 
 # opencode
 export PATH="$HOME/.opencode/bin:$PATH"

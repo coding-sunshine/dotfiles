@@ -111,7 +111,7 @@ Confirm success with `git --version` before continuing.
 `fresh.sh` is idempotent — safe to re-run. It will:
 
 1. Install Xcode Command Line Tools, Oh My Zsh, and Homebrew
-2. Symlink [`.zshrc`](./.zshrc) and [`.gitconfig`](./.gitconfig) into your home directory
+2. Write a `~/.zshrc` stub that sources [`.zshrc`](./.zshrc), and symlink [`.gitconfig`](./.gitconfig) into your home directory
 3. Install everything in the [`Brewfile`](./Brewfile)
 4. Create project directories (`~/Herd`, `~/Code/{Personal,Clients,Cogneiss}`)
 5. Install the global Laravel installer (if Herd's `composer` is available)

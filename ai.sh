@@ -282,4 +282,21 @@ if [ "$(uname)" = "Darwin" ]; then
   fi
 fi
 
+# base (basemode.ai) — the context engine behind the session-start, prompt and
+# tool hooks in settings.json. No Homebrew package; upstream ships an installer
+# script. It is downloaded to a file first so it can be read before it runs, and
+# it needs ~/.claude to exist, which is why this sits at the end. base updates
+# itself afterwards (`base config set update.auto false` pins a machine).
+if ! command -v base >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/base" ]; then
+  if [ -d "$HOME/.claude" ] && command -v curl >/dev/null 2>&1; then
+    _base_sh="$(mktemp)"
+    if curl -fsSL https://raw.githubusercontent.com/ChristopherKahler/base/main/install.sh -o "$_base_sh"; then
+      sh "$_base_sh" && echo "  base installed" || echo "  (base install failed — see https://docs.basemode.ai/install)"
+    else
+      echo "  (base installer download failed — see https://docs.basemode.ai/install)"
+    fi
+    rm -f "$_base_sh"
+  fi
+fi
+
 echo "AI agent layer ready. Edit configs in $AI and re-run ./ai.sh to update."

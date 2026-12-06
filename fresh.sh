@@ -24,9 +24,15 @@ if test ! $(which brew); then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
-# Removes .zshrc from $HOME (if it exists) and symlinks the .zshrc file from the .dotfiles
-rm -rf $HOME/.zshrc
-ln -sw $HOME/.dotfiles/.zshrc $HOME/.zshrc
+# ~/.zshrc is a two-line machine-local stub that sources the tracked .zshrc. It
+# is not a symlink on purpose: Herd, bun, opencode and other installers append
+# absolute /Users/<name> lines to ~/.zshrc, and through a symlink those landed
+# in this repo. An existing stub is kept, with whatever was appended to it.
+if [ -L "$HOME/.zshrc" ] || ! grep -qsF '.dotfiles/.zshrc' "$HOME/.zshrc"; then
+  rm -f "$HOME/.zshrc"
+  printf '%s\n' '# Machine-local. Tracked config: ~/.dotfiles/.zshrc. Installers append below.' \
+    'source "$HOME/.dotfiles/.zshrc"' > "$HOME/.zshrc"
+fi
 
 # Symlink the global git config
 ln -sf $HOME/.dotfiles/.gitconfig $HOME/.gitconfig
@@ -41,7 +47,7 @@ brew update
 # formulae from untrusted taps, which aborts `brew bundle` partway (everything
 # after the offending line — bun, claude-code, etc. — then silently fails to
 # install). Best-effort so it's a no-op on Homebrew versions without `trust`.
-for tap in stripe/stripe-cli oven-sh/bun manaflow-ai/cmux mobile-dev-inc/tap shopify/shopify; do
+for tap in stripe/stripe-cli oven-sh/bun manaflow-ai/cmux mobile-dev-inc/tap shopify/shopify stablyai/orca; do
   brew tap "$tap" >/dev/null 2>&1 || true
   brew trust "$tap" >/dev/null 2>&1 || true
 done
@@ -114,7 +120,7 @@ fi
 
 # Tools with no package: installed by hand, but hooks in ai/claude/settings.json
 # call them on every Claude session. Warn instead of failing silently later.
-for tool in base orca; do
+for tool in orca; do
   command -v "$tool" >/dev/null 2>&1 \
     || echo "  WARNING: '$tool' not found. Claude hooks call it; install it by hand (see the manual list at the bottom of the Brewfile)."
 done
