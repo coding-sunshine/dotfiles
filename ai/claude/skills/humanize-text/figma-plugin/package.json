@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node init && node esbuild.config.js",
-    "dev": "node init && node esbuild.config.js --watch"
+    "build": "node esbuild.config.js",
+    "dev": "node esbuild.config.js --watch"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^0.39.0",

@@ -1,4 +1,6 @@
 # Local secrets — never commit
+.env
+.env.local
 
 # Local-only agent settings
 .claude/settings.local.json
@@ -23,5 +25,3 @@ ai/claude/agents-disabled/
 # Installer backups
 *.bak
 *.bak.*
-config.bat
-node_modules
